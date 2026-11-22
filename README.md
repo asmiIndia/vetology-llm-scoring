@@ -1,58 +1,71 @@
 # Vetology LLM Scoring
 
-The current application scores canine thorax radiology reports against 20
-conditions. It reads a local manually reviewed workbook and creates scored
-labels, run metadata, and two comparison matrices:
+This project contains local Ollama runners for canine thorax, feline thorax,
+and canine abdomen report cohorts. Each runner reads a locally supplied
+workbook and creates scored labels, run metadata, and two comparison matrices:
 
 - **Matrix 1:** Model labels from the radiologist report versus labels from
-  the existing AI report.
-- **Matrix 2:** Model labels from the radiologist report versus the Gold
-  Standard.
+  the existing AI report. This measures directional agreement, not accuracy.
+- **Matrix 2:** Model labels from the radiologist report versus the
+  peer-agreed Gold Standard.
 
-## Local Ollama runner
+## Cohort runners and prompts
 
-[`main.py`](./main.py) runs the scoring workflow with Ollama's local API.
-It defaults to the locally installed `qwen3:4b` model at
-`http://localhost:11434`; keep Ollama running during scoring. No hosted-model
-API key is required. Model files, checkpoints, and generated workbooks should
-remain local.
+| Cohort | Runner | Prompt file |
+|---|---|---|
+| Canine thorax | [`main.py`](./main.py) | [`prompts.json`](./prompts.json) |
+| Feline thorax | [`feline_thorax.py`](./feline_thorax.py) | [`prompts_feline_thorax.json`](./prompts_feline_thorax.json) |
+| Canine abdomen | [`canine_abdomen.py`](./canine_abdomen.py) | [`prompt_abodomen.json`](./prompt_abodomen.json) |
 
-Start with a small validation run and review the results before scoring a
-larger cohort:
+The feline and canine-abdomen runners use shared instructions from
+[`prompts_additional_shared.json`](./prompts_additional_shared.json).
+`canine_abdomen.py` contains the shared scoring workflow; `feline_thorax.py`
+selects the feline profile. The filename `prompt_abodomen.json` is intentional
+for compatibility with the runner.
+
+All three local runners use Ollama's local API and default to `qwen3:4b` at
+`http://localhost:11434`. Keep Ollama running during scoring. No hosted-model
+API key is needed for these local runs.
+
+## Setup and run
+
+Install the Python dependencies:
 
 ```powershell
-python .\main.py --file ".\1_canine_thorax_gold.xlsx" --cases 2
-python .\main.py --file ".\1_canine_thorax_gold.xlsx" --cases 100
+python -m pip install -r .\requirements.txt
 ```
 
+Provide the relevant approved workbook locally and start with a small
+validation run:
+
+```powershell
+python .\main.py --file "<local canine thorax workbook>" --cases 2
+python .\feline_thorax.py --file "<local feline thorax workbook>" --cases 2
+python .\canine_abdomen.py --file "<local canine abdomen workbook>" --cases 2
+```
+
+After reviewing the validation output, use `--cases 100` to score 100 cases.
 The model and endpoint can optionally be overridden with `OLLAMA_MODEL` and
-`OLLAMA_BASE_URL` in the process environment or a local `.env` file. Neither
-setting needs to be added to `.env` when using the defaults.
+`OLLAMA_BASE_URL` in the process environment or a local `.env` file. Do not
+commit `.env` or credentials.
 
-Long runs save a local checkpoint after each completed case. If a run stops,
-resume using the checkpoint path printed in the error message, with the same
-input, model, and endpoint:
+Long runs save local checkpoints. Resume using the checkpoint path printed
+when a run stops, with the same runner, input, model, and endpoint:
 
 ```powershell
-python .\main.py --file ".\1_canine_thorax_gold.xlsx" --resume "<checkpoint path>"
+python .\main.py --file "<local workbook>" --resume "<checkpoint path>"
 ```
 
-The checkpoint contains case IDs, Gold Standard labels, model labels, status,
-and run metadata, but not report text. Generated workbooks also omit report
-text. Keep both local and do not publish them.
+Checkpoints and generated workbooks may contain case IDs, Gold Standard and
+model labels, matrices, and run metadata. Keep all source workbooks,
+checkpoints, and generated workbooks local; do not publish them.
 
-## Hosted-model runner
+## Other documentation
 
-[`main_new.py`](./main_new.py) is a separate version that supports hosted
-Gemini and OpenAI models. It requires the selected provider's API credentials
-and is subject to that provider's terms, quotas, and pricing. It was not used
-for the completed 100-case local Ollama run.
-
-## Prompt and project documentation
-
-- [`prompts.json`](./prompts.json) contains the runtime condition prompts.
-- [`prompts.md`](./prompts.md) describes the prompt rules and evaluation.
+- [`prompts.md`](./prompts.md) describes prompt rules and evaluation.
 - [`prompt_changelog.md`](./prompt_changelog.md) records prompt changes.
-
+- [`PROJECT_ROADMAP.md`](./PROJECT_ROADMAP.md) tracks project activities.
+- [`main_new.py`](./main_new.py) is a separate hosted Gemini/OpenAI runner;
+  it was not used for the completed local Ollama cohort runs.
 
 

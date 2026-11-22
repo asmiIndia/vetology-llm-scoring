@@ -1,0 +1,4 @@
+{
+  "instructions": "Classify each condition using only the supplied Findings and Conclusions. A clear descriptive equivalent counts as evidence. Do not infer findings from history or recommendations. Explicitly absent, normal, resolved, or excluded findings are Negative. Do not treat an affirmed finding as Negative solely because its cause is uncertain. Diagnoses linked by 'versus' count as Positive when they remain possible explanations. Apply age exclusion only when the target finding itself is explicitly described as a normal or benign age-related variant.",
+  "output_contract": "Return a JSON object with exactly one key-value pair per condition, using the exact condition names listed above as keys. Every value must be exactly Positive or Negative. Include no explanation or other text."
+}
