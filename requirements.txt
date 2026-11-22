@@ -1,0 +1,6 @@
+pandas
+openpyxl
+openai
+flake8
+python-dotenv
+google-genai
