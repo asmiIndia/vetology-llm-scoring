@@ -23,6 +23,17 @@ The feline and canine-abdomen runners use shared instructions from
 selects the feline profile. The filename `prompt_abodomen.json` is intentional
 for compatibility with the runner.
 
+## Modular canine-thorax rebuild
+
+[`rebuild/main.py`](./rebuild/main.py) is a standalone implementation of the
+canine-thorax runner, with its prompt file at
+[`rebuild/prompts.json`](./rebuild/prompts.json). It is an alternative; it
+does not replace [`main.py`](./main.py). Run it from the repository root:
+
+```powershell
+python .\rebuild\main.py --file "<local canine thorax workbook>" --cases 2
+```
+
 All three local runners use Ollama's local API and default to `qwen3:4b` at
 `http://localhost:11434`. Keep Ollama running during scoring. No hosted-model
 API key is needed for these local runs.
